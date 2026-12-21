@@ -32,6 +32,8 @@ def _icon(name):
 
 def install_desktop_entry():
     """Instala el lanzador .desktop y el icono en la primera ejecución."""
+    if os.environ.get("PLOY_SYSTEM_INSTALL") == "1":
+        return
     data_home = Path(
         os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share")
     )
