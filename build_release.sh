@@ -111,6 +111,7 @@ priority: optional
 maintainer: "Roy Quintanar <rodrigoqyt@gmail.com>"
 description: "Reproductor de audio y video"
 homepage: "https://github.com/perseoq/ploy"
+license: "GPL-3.0-or-later"
 contents:
   - src: "$STAGE/usr/lib/ploy"
     dst: /usr/lib/ploy
