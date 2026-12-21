@@ -1,5 +1,6 @@
 import sys
 import os
+import shutil
 from pathlib import Path
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout, QVBoxLayout,
@@ -17,11 +18,63 @@ SUPPORTED_EXTENSIONS = {
 }
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".mkv", ".avi", ".mov"}
 
-ICONS_DIR = Path(__file__).resolve().parent / "icons"
+APP_ID = "ploy"
+
+
+def _asset_path(name):
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    return base / "icons" / name
 
 
 def _icon(name):
-    return QIcon(str(ICONS_DIR / f"{name}.svg"))
+    return QIcon(str(_asset_path(f"{name}.svg")))
+
+
+def install_desktop_entry():
+    """Instala el lanzador .desktop y el icono en la primera ejecución."""
+    data_home = Path(
+        os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local/share")
+    )
+    config_home = Path(
+        os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")
+    )
+    apps_dir = data_home / "applications"
+    desktop_path = apps_dir / f"{APP_ID}.desktop"
+    marker = config_home / APP_ID / ".desktop-installed"
+    if marker.exists() and desktop_path.exists():
+        return
+
+    appimage = os.environ.get("APPIMAGE")
+    if appimage:
+        exec_cmd = f'"{appimage}" %F'
+    elif getattr(sys, "frozen", False):
+        exec_cmd = f'"{sys.executable}" %F'
+    else:
+        script = str(Path(__file__).resolve())
+        exec_cmd = f'"{sys.executable}" "{script}" %F'
+
+    icon_dest = data_home / "icons/hicolor/512x512/apps" / f"{APP_ID}.png"
+    try:
+        icon_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(_asset_path("logo.png"), icon_dest)
+        apps_dir.mkdir(parents=True, exist_ok=True)
+        desktop_path.write_text(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            "Name=Ploy\n"
+            "Comment=Reproductor de audio y video\n"
+            f"Exec={exec_cmd}\n"
+            f"Icon={icon_dest}\n"
+            "Terminal=false\n"
+            "Categories=AudioVideo;Player;\n"
+            f"StartupWMClass={APP_ID}\n",
+            encoding="utf-8",
+        )
+        desktop_path.chmod(0o755)
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("1", encoding="utf-8")
+    except OSError:
+        pass
 
 
 class TitleBar(QWidget):
@@ -117,6 +170,7 @@ class MediaPlayer(QMainWindow):
             Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window
         )
         self.setWindowTitle("Ploy - Reproductor Audio / Video")
+        self.setWindowIcon(QIcon(str(_asset_path("logo.png"))))
         self.resize(1020, 620)
         self.setAcceptDrops(True)
 
@@ -697,6 +751,10 @@ class MediaPlayer(QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setApplicationName("Ploy")
+    app.setDesktopFileName(APP_ID)
+    app.setWindowIcon(QIcon(str(_asset_path("logo.png"))))
+    install_desktop_entry()
     window = MediaPlayer()
     window.show()
     sys.exit(app.exec())
