@@ -70,7 +70,7 @@ if [ -z "$APPIMAGETOOL" ]; then
         "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${ARCH}.AppImage"
     chmod +x "$APPIMAGETOOL"
 fi
-(cd "$BUILD_DIR" && ARCH="$ARCH" "$APPIMAGETOOL" "$APPDIR" "$ROOT/release/Ploy-${ARCH}.AppImage")
+(cd "$BUILD_DIR" && ARCH="$ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "$ROOT/release/Ploy-${ARCH}.AppImage")
 
 # ── Paquetes .deb y .rpm ─────────────────────────────────────────────
 rm -rf "$STAGE"
