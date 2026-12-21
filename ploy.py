@@ -166,7 +166,7 @@ class MediaPlayer(QMainWindow):
         left_layout.addWidget(lbl_playlist)
 
         self.playlist_widget = QListWidget()
-        self.playlist_widget.setAlternatingRowColors(True)
+        self.playlist_widget.setAlternatingRowColors(False)
         left_layout.addWidget(self.playlist_widget)
 
         playlist_btns = QHBoxLayout()
@@ -315,11 +315,14 @@ class MediaPlayer(QMainWindow):
             }
             QListWidget {
                 background-color: #202024;
+                alternate-background-color: #1d1d21;
                 border: 1px solid #2e2e34;
                 border-radius: 6px;
                 outline: none;
             }
             QListWidget::item {
+                background-color: #202024;
+                color: #e4e4e7;
                 padding: 6px 8px;
                 border-bottom: 1px solid #27272c;
             }
